@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { authService } from '@/services/authService';
+import { UNAUTHORIZED_EVENT } from '@/services/http';
 import type { Admin } from '@/types';
 
 interface AuthContextValue {
@@ -16,6 +17,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     setAdmin(await authService.login(email, password));
+  }, []);
+
+  // The API rejected our token (expired / revoked): drop back to the login screen
+  useEffect(() => {
+    const onUnauthorized = () => setAdmin(null);
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
   }, []);
 
   const logout = useCallback(async () => {

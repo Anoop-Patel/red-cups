@@ -9,6 +9,7 @@ import { useData } from '@/context/DataContext';
 import { useFeedback } from '@/context/FeedbackContext';
 import { useThemeMode } from '@/context/ThemeContext';
 import { settingsService } from '@/services/settingsService';
+import { USE_API } from '@/services/http';
 import { resetDemoData } from '@/services/storage';
 import { whatsappService } from '@/services/whatsappService';
 import type { AppSettings, ThemeMode } from '@/types';
@@ -40,6 +41,8 @@ export default function SettingsPage() {
       const next = await settingsService.update({ ...form, themeMode: mode });
       setSettings(next);
       toast('Settings saved');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Could not save settings', 'error');
     } finally {
       setSaving(false);
     }
@@ -113,9 +116,11 @@ export default function SettingsPage() {
             Signed in as <strong>{admin?.name}</strong> ({admin?.email})
           </p>
           <div className="rc-settings__buttons">
-            <Button variant="outlined" color="inherit" startIcon={<RotateCcw size={18} />} onClick={() => void reset()}>
-              Reset demo data
-            </Button>
+            {!USE_API && (
+              <Button variant="outlined" color="inherit" startIcon={<RotateCcw size={18} />} onClick={() => void reset()}>
+                Reset demo data
+              </Button>
+            )}
             <Button
               variant="outlined"
               color="error"

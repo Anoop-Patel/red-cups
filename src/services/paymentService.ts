@@ -9,6 +9,7 @@ import { round2 } from '@/utils/money';
 import { hasValidPrecision, isBlank, isValidAmount } from '@/utils/validation';
 import { readGuests, readPayments, recalculateGuestBalance, totalPaidFor, writePayments } from './ledger';
 import { generateReceiptSync } from './receiptService';
+import { http, USE_API } from './http';
 import { delay, nextSequence } from './storage';
 
 export interface PaymentResult {
@@ -72,7 +73,7 @@ export const deletePaymentsForGuestSync = (guestId: string) =>
 const sortNewest = (a: Payment, b: Payment) =>
   (b.paymentDate + b.createdAt).localeCompare(a.paymentDate + a.createdAt);
 
-export const paymentService = {
+const localPaymentService = {
   /** GET /payments */
   async list(): Promise<Payment[]> {
     return delay([...readPayments()].sort(sortNewest));
@@ -122,3 +123,14 @@ export const paymentService = {
     return delay(recalculateGuestBalance(target.guestId));
   },
 };
+
+const remotePaymentService: typeof localPaymentService = {
+  list: () => http.get<Payment[]>('/payments'),
+  listByGuest: (guestId) => http.get<Payment[]>(`/guests/${guestId}/payments`),
+  create: (input) => http.post<PaymentResult>('/payments', input),
+  update: (id, input) =>
+    http.put<PaymentResult>(`/payments/${id}`, { amount: input.amount, method: input.method, paymentDate: input.paymentDate, notes: input.notes }),
+  remove: async (id) => (await http.delete<{ guest: Guest | null }>(`/payments/${id}`)).guest,
+};
+
+export const paymentService = USE_API ? remotePaymentService : localPaymentService;

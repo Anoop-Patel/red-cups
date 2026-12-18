@@ -2,11 +2,13 @@
  * A new receipt is generated on registration, on every new payment, and
  * on demand whenever the latest receipt no longer matches the account. */
 import { APP_CONFIG, STORAGE_KEYS } from '@/config/constants';
-import type { Guest, Payment, Receipt } from '@/types';
+import type { Guest, Payment, Receipt, VerificationResult } from '@/types';
+import { maskPhone } from '@/utils/format';
 import { nowISO } from '@/utils/date';
 import { sequenceId, uid } from '@/utils/id';
 import { readGuests, readPayments } from './ledger';
 import { findEventSync } from './eventService';
+import { http, nullOn404, USE_API } from './http';
 import { delay, mockDb, nextSequence } from './storage';
 
 const readReceipts = () => mockDb.read<Receipt[]>(STORAGE_KEYS.receipts, []);
@@ -73,7 +75,7 @@ export const generateReceiptSync = (guestId: string): Receipt => {
 export const deleteReceiptsForGuestSync = (guestId: string) =>
   writeReceipts(readReceipts().filter((r) => r.guestId !== guestId));
 
-export const receiptService = {
+const localReceiptService = {
   /** GET /receipts */
   async list(): Promise<Receipt[]> {
     return delay([...readReceipts()].sort(byNewest));
@@ -107,10 +109,34 @@ export const receiptService = {
   },
 
   /** Public: GET /verify/:token – resolves a QR verification token. */
-  async verify(token: string): Promise<{ guest: Guest; receipt: Receipt | null } | null> {
+  async verify(token: string): Promise<VerificationResult | null> {
     const guest = readGuests().find((g) => g.verificationToken === token.trim().toUpperCase());
     if (!guest) return delay(null);
     const receipt = readReceipts().filter((r) => r.guestId === guest.id).sort(byNewest)[0] ?? null;
-    return delay({ guest, receipt });
+    const event = findEventSync(guest.eventId);
+    return delay({
+      guest: {
+        fullName: guest.fullName,
+        guestCode: guest.guestCode,
+        maskedMobile: maskPhone(guest.countryCode, guest.mobile),
+        paymentStatus: guest.paymentStatus,
+        amountPaid: guest.amountPaid,
+        pendingAmount: guest.pendingAmount,
+        checkedInAt: guest.checkedInAt ?? null,
+      },
+      event: event ? { name: event.name, date: event.date, venue: event.venue } : null,
+      receipt: receipt ? { receiptNo: receipt.receiptNo, generatedAt: receipt.generatedAt } : null,
+    });
   },
 };
+
+const remoteReceiptService: typeof localReceiptService = {
+  list: () => http.get<Receipt[]>('/receipts'),
+  getById: (id) => nullOn404(http.get<Receipt>(`/receipts/${id}`)),
+  listByGuest: (guestId) => http.get<Receipt[]>(`/guests/${guestId}/receipts`),
+  generate: (guestId) => http.post<Receipt>(`/guests/${guestId}/receipts`),
+  ensureCurrent: (guestId) => http.post<Receipt>(`/guests/${guestId}/receipts/current`),
+  verify: (token) => nullOn404(http.get<VerificationResult>(`/verify/${encodeURIComponent(token.trim())}`)),
+};
+
+export const receiptService = USE_API ? remoteReceiptService : localReceiptService;

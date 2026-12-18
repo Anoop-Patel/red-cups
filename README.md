@@ -2,7 +2,7 @@
 
 Admin web app for registering event guests, collecting payments in installments, tracking attendance, and sending digital receipts (with a verification QR code) over WhatsApp. It is mobile-first: an admin can run a whole event from a phone.
 
-This build uses **mock data in LocalStorage**. Every screen goes through a service layer, so a real backend can be connected without changing the UI.
+Every screen goes through a service layer that talks to the **red-cups-be** API when `VITE_API_BASE_URL` is set, or to a LocalStorage mock when it isn't.
 
 ## Run it
 
@@ -60,7 +60,7 @@ src/
     qrService.ts
     reportService.ts       #   dashboard/report aggregations
     settingsService.ts, authService.ts
-    http.ts                #   fetch client for the future backend
+    http.ts                #   API client (error mapping, 401 handling, USE_API flag)
   mock/seed.ts             # demo events, guests, payments
   context/                 # Auth, Theme, Data store, Feedback (toast/confirm), PaymentFlow
   hooks/                   # useResponsive, useReceiptActions, useAttendance, useInfiniteList …
@@ -71,30 +71,22 @@ src/
   styles/                  # SCSS tokens (light/dark), layout, components, pages; MUI theme
 ```
 
-## Connecting a real backend
+## Backend
 
-The UI only calls the service objects. Their method names and return types are the contract. To switch to an API:
+The API lives in the sibling repo **red-cups-be** (Express + MongoDB). The services pick their mode at build time:
 
-1. Set `VITE_API_BASE_URL` in `.env` (see `.env.example`).
-2. Replace the body of each service method with an `http` call (`src/services/http.ts`). Each method has a comment naming the expected endpoint, e.g.
+- `VITE_API_BASE_URL` **set** (e.g. in `.env.local`: `VITE_API_BASE_URL=http://localhost:4000/api`): every service calls the API. Server field errors come back as `ValidationError`s so forms highlight them, and a 401 signs the admin out. The demo-data reset button is hidden.
+- `VITE_API_BASE_URL` **empty**: the app runs fully offline on the LocalStorage mock with the same demo data.
 
-   ```ts
-   // guestService.list  → GET /guests
-   async list() { return http.get<Guest[]>('/guests'); }
-   ```
+Run both:
 
-| File | Change |
-|---|---|
-| `services/guestService.ts` | `GET/POST/PUT/DELETE /guests`, `POST/DELETE /guests/:id/check-in` |
-| `services/paymentService.ts` | `GET/POST/PUT/DELETE /payments`, `GET /guests/:id/payments` |
-| `services/eventService.ts` | `GET/POST/PUT/DELETE /events` |
-| `services/receiptService.ts` | `GET /receipts`, `POST /guests/:id/receipts`, public `GET /verify/:token` |
-| `services/authService.ts` | `POST /auth/login` returning `{ admin, token }` (token is sent by `http.ts`) |
-| `services/settingsService.ts` | `GET/PATCH /settings` |
-| `services/reportService.ts` | optional: server-side `GET /reports/...` for large data sets |
-| `services/whatsappService.ts` | add a WhatsApp Business (Cloud) API `MessagingProvider` that calls your backend, and set `activeProvider` |
-| `services/ledger.ts`, `services/storage.ts`, `mock/seed.ts` | delete; move balance recalculation into the backend (same transaction as the payment write) |
-| `main.tsx` | remove `seedIfNeeded()` |
-| `hooks/useInfiniteList.ts` | optional: fetch the next page in `loadMore` instead of slicing |
+```bash
+# terminal 1
+cd ../red-cups-be && npm install && npm run seed && npm run dev
+# terminal 2
+cd red-cups && npm run dev
+```
 
-Business rules the backend must enforce (they are currently in the services): payments can never exceed the fee; paid, pending and status are derived from payment history; a guest's fee cannot drop below what they've paid; registrations are blocked for closed events; one registration per mobile number per event; receipts are immutable snapshots; QR tokens are random and contain no personal data.
+The theme preference stays per device. Organisation settings are stored on the server. The QR verification page uses only the public `GET /verify/:token` endpoint, so door staff don't need to sign in.
+
+The business rules (no overpayment, derived balances, one registration per mobile per event, immutable receipts, random QR tokens) are enforced by the API. See red-cups-be/README.md.

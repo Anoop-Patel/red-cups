@@ -6,6 +6,7 @@ import { uid } from '@/utils/id';
 import { round2 } from '@/utils/money';
 import { isBlank, isValidAmount } from '@/utils/validation';
 import { readGuests } from './ledger';
+import { http, nullOn404, USE_API } from './http';
 import { delay, mockDb } from './storage';
 
 const readEvents = () => mockDb.read<EventItem[]>(STORAGE_KEYS.events, []);
@@ -29,7 +30,7 @@ const normalise = (input: EventInput): EventInput => ({
   fee: round2(input.fee),
 });
 
-export const eventService = {
+const localEventService = {
   /** GET /events */
   async list(): Promise<EventItem[]> {
     return delay([...readEvents()].sort((a, b) => a.date.localeCompare(b.date)));
@@ -77,3 +78,13 @@ export const eventService = {
 
 /** Synchronous lookup used by other mock services (not part of the public API). */
 export const findEventSync = (id: string) => readEvents().find((e) => e.id === id) ?? null;
+
+const remoteEventService: typeof localEventService = {
+  list: () => http.get<EventItem[]>('/events'),
+  getById: (id) => nullOn404(http.get<EventItem>(`/events/${id}`)),
+  create: (input) => http.post<EventItem>('/events', input),
+  update: (id, input) => http.put<EventItem>(`/events/${id}`, input),
+  remove: (id) => http.delete<void>(`/events/${id}`),
+};
+
+export const eventService = USE_API ? remoteEventService : localEventService;

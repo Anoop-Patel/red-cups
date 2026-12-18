@@ -166,6 +166,21 @@ export interface EventRevenue {
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
 
+/** Public QR verification result – only what door staff need (GET /verify/:token). */
+export interface VerificationResult {
+  guest: {
+    fullName: string;
+    guestCode: string;
+    maskedMobile: string;
+    paymentStatus: PaymentStatus;
+    amountPaid: number;
+    pendingAmount: number;
+    checkedInAt: string | null;
+  };
+  event: { name: string; date: string; venue: string } | null;
+  receipt: { receiptNo: string; generatedAt: string } | null;
+}
+
 export class ValidationError<T = Record<string, unknown>> extends Error {
   fields: FieldErrors<T>;
   constructor(message: string, fields: FieldErrors<T> = {}) {

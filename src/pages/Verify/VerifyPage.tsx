@@ -1,5 +1,5 @@
 /* Public receipt verification (target of the QR code).
- * Uses receiptService.verify(token) – swap for GET /verify/:token later.
+ * Uses receiptService.verify(token) → GET /verify/:token (public, no login).
  * Shows only what door staff need; the phone number is masked. */
 import { CircularProgress } from '@mui/material';
 import { ShieldCheck, ShieldX } from 'lucide-react';
@@ -8,16 +8,15 @@ import { useParams } from 'react-router-dom';
 import { AttendanceChip } from '@/components/Attendance';
 import { Logo } from '@/components/Logo';
 import { StatusChip } from '@/components/StatusChip';
-import { eventService } from '@/services/eventService';
 import { receiptService } from '@/services/receiptService';
-import type { EventItem, Guest, Receipt } from '@/types';
-import { formatCurrency, formatDate, maskPhone } from '@/utils/format';
+import type { VerificationResult } from '@/types';
+import { formatCurrency, formatDate } from '@/utils/format';
 
 type State =
   | { kind: 'loading' }
   | { kind: 'invalid' }
   | { kind: 'error'; message: string }
-  | { kind: 'valid'; guest: Guest; receipt: Receipt | null; event: EventItem | null };
+  | ({ kind: 'valid' } & VerificationResult);
 
 export default function VerifyPage() {
   const { token = '' } = useParams();
@@ -30,8 +29,7 @@ export default function VerifyPage() {
         const res = await receiptService.verify(token);
         if (!alive) return;
         if (!res) return setState({ kind: 'invalid' });
-        const event = await eventService.getById(res.guest.eventId);
-        if (alive) setState({ kind: 'valid', ...res, event });
+        setState({ kind: 'valid', ...res });
       } catch (err) {
         if (alive) setState({ kind: 'error', message: err instanceof Error ? err.message : 'Verification failed' });
       }
@@ -74,7 +72,7 @@ export default function VerifyPage() {
             <dl className="rc-verify__list">
               <div><dt>Guest</dt><dd>{state.guest.fullName}</dd></div>
               <div><dt>Guest ID</dt><dd className="rc-mono">{state.guest.guestCode}</dd></div>
-              <div><dt>Mobile</dt><dd>{maskPhone(state.guest.countryCode, state.guest.mobile)}</dd></div>
+              <div><dt>Mobile</dt><dd>{state.guest.maskedMobile}</dd></div>
               <div><dt>Event</dt><dd>{state.event?.name ?? '—'}</dd></div>
               {state.event && <div><dt>Event date</dt><dd>{formatDate(state.event.date)}</dd></div>}
               <div><dt>Paid</dt><dd>{formatCurrency(state.guest.amountPaid)}</dd></div>

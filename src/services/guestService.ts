@@ -11,6 +11,7 @@ import { findEventSync } from './eventService';
 import { readGuests, writeGuests, withBalance } from './ledger';
 import { createPaymentSync, deletePaymentsForGuestSync } from './paymentService';
 import { deleteReceiptsForGuestSync, generateReceiptSync } from './receiptService';
+import { http, nullOn404, USE_API } from './http';
 import { delay, nextSequence } from './storage';
 
 export interface GuestCreateResult {
@@ -73,7 +74,7 @@ const assertValid = (errors: FieldErrors<GuestInput>) => {
   if (Object.keys(errors).length) throw new ValidationError('Please fix the highlighted fields', errors);
 };
 
-export const guestService = {
+const localGuestService = {
   /** GET /guests */
   async list(): Promise<Guest[]> {
     return delay(
@@ -190,3 +191,16 @@ export const guestService = {
     return delay(undefined);
   },
 };
+
+/** Same contract, backed by the Red Cups API. */
+const remoteGuestService: typeof localGuestService = {
+  list: () => http.get<Guest[]>('/guests'),
+  getById: (id) => nullOn404(http.get<Guest>(`/guests/${id}`)),
+  create: (input) => http.post<GuestCreateResult>('/guests', { ...input, initialPayment: input.initialPayment ?? 0 }),
+  update: (id, input) => http.put<Guest>(`/guests/${id}`, input),
+  setAttendance: (id, checkedIn) =>
+    checkedIn ? http.post<Guest>(`/guests/${id}/check-in`) : http.delete<Guest>(`/guests/${id}/check-in`),
+  remove: (id) => http.delete<void>(`/guests/${id}`),
+};
+
+export const guestService = USE_API ? remoteGuestService : localGuestService;
