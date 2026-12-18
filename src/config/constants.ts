@@ -1,5 +1,14 @@
 import type { Gender, PaymentMethod, PaymentStatus, RegistrationStatus } from '@/types';
 
+const PRODUCTION_API_URL = 'https://red-cups-be.vercel.app/api';
+
+function resolveApiBaseUrl(): string {
+  const raw = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').trim();
+  if (raw.toLowerCase() === 'mock') return '';
+  if (raw) return raw.replace(/\/+$/, '');
+  return import.meta.env.PROD ? PRODUCTION_API_URL : '';
+}
+
 /** Brand & app-wide configuration. UI components read from here, never hardcode. */
 export const APP_CONFIG = {
   brandName: 'Red Cups',
@@ -9,8 +18,12 @@ export const APP_CONFIG = {
   idYear: new Date().getFullYear(),
   /** Simulated network latency for mock services (ms) */
   mockLatencyMs: 180,
-  /** Base URL for a real API. When empty the LocalStorage mock is used. */
-  apiBaseUrl: (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '',
+  /**
+   * Base URL of the API. Set VITE_API_BASE_URL to override.
+   * Production builds default to the deployed backend; dev builds default to
+   * the offline LocalStorage mock. VITE_API_BASE_URL=mock forces the mock.
+   */
+  apiBaseUrl: resolveApiBaseUrl(),
 } as const;
 
 export const DEMO_CREDENTIALS = {
