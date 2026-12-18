@@ -1,0 +1,95 @@
+// Breakpoints (mobile-first): phone < 768 ≤ tablet < 1024 ≤ desktop
+$bp-tablet: 768px;
+$bp-desktop: 1024px;
+$bp-wide: 1366px;
+
+@mixin tablet {
+  @media (min-width: $bp-tablet) {
+    @content;
+  }
+}
+@mixin desktop {
+  @media (min-width: $bp-desktop) {
+    @content;
+  }
+}
+@mixin phone-only {
+  @media (max-width: $bp-tablet - 1px) {
+    @content;
+  }
+}
+@mixin tablet-only {
+  @media (min-width: $bp-tablet) and (max-width: $bp-desktop - 1px) {
+    @content;
+  }
+}
+
+:root {
+  --rc-brand: #b91c1c;
+  --rc-brand-strong: #991b1b;
+  --rc-brand-soft: #fef2f2;
+  --rc-brand-ink: #ffffff;
+  --rc-bg: #f8fafc;
+  --rc-surface: #ffffff;
+  --rc-surface-2: #f1f5f9;
+  --rc-border: #e2e8f0;
+  --rc-text: #1f2937;
+  --rc-text-2: #64748b;
+  --rc-text-3: #94a3b8;
+
+  --rc-success: #15803d;
+  --rc-success-soft: #dcfce7;
+  --rc-warning: #b45309;
+  --rc-warning-soft: #fef3c7;
+  --rc-danger: #b91c1c;
+  --rc-danger-soft: #fee2e2;
+  --rc-whatsapp: #128c4a;
+  --rc-whatsapp-hover: #0e7a3f;
+
+  --rc-chart-bar: #b91c1c;
+  --rc-chart-grid: #e2e8f0;
+
+  --rc-radius: 14px;
+  --rc-radius-sm: 10px;
+  --rc-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --rc-shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.12);
+
+  --rc-topbar-h: 60px;
+  --rc-bottom-nav-h: 64px;
+  --rc-sidebar-w: 248px;
+  --rc-rail-w: 76px;
+  --rc-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --rc-brand: #f87171;
+  --rc-brand-strong: #fca5a5;
+  --rc-brand-soft: rgba(248, 113, 113, 0.12);
+  --rc-brand-ink: #1f0a0a;
+  --rc-bg: #0b1120;
+  --rc-surface: #111827;
+  --rc-surface-2: #1a2333;
+  --rc-border: rgba(148, 163, 184, 0.16);
+  --rc-text: #e5e7eb;
+  --rc-text-2: #9ca3af;
+  --rc-text-3: #6b7280;
+
+  --rc-success: #4ade80;
+  --rc-success-soft: rgba(74, 222, 128, 0.14);
+  --rc-warning: #fbbf24;
+  --rc-warning-soft: rgba(251, 191, 36, 0.14);
+  --rc-danger: #f87171;
+  --rc-danger-soft: rgba(248, 113, 113, 0.14);
+  --rc-whatsapp: #22c55e;
+  --rc-whatsapp-hover: #16a34a;
+
+  --rc-chart-bar: #f87171;
+  --rc-chart-grid: rgba(148, 163, 184, 0.16);
+
+  --rc-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --rc-shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
+
+  color-scheme: dark;
+}
