@@ -14,6 +14,8 @@ import {
 } from '@mui/material';
 import {
   Bell,
+  FlaskConical,
+  KeyRound,
   LogOut,
   Moon,
   PanelLeftClose,
@@ -29,6 +31,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { ChangePasswordDialog } from '@/components/ChangePasswordDialog';
 import { Logo } from '@/components/Logo';
 import { ErrorState } from '@/components/States';
 import { APP_CONFIG, ROUTES } from '@/config/constants';
@@ -46,7 +49,7 @@ export function AdminLayout() {
   const { isMobile, isTablet } = useResponsive();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { admin, logout } = useAuth();
+  const { admin, logout, isTestWorkspace } = useAuth();
   const { mode, toggleMode } = useThemeMode();
   const { error, refresh } = useData();
   const notifications = useNotifications();
@@ -58,6 +61,7 @@ export function AdminLayout() {
   const [profileAnchor, setProfileAnchor] = useState<HTMLElement | null>(null);
   const [bellAnchor, setBellAnchor] = useState<HTMLElement | null>(null);
   const [seenCount, setSeenCount] = useState(0);
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   useEffect(() => {
     setTabletOpen(false);
@@ -166,6 +170,11 @@ export function AdminLayout() {
                 <Bell size={20} />
               </Badge>
             </IconButton>
+            {isTestWorkspace && (
+              <span className="rc-test-badge" title="Test workspace: sample data only, separate from real data">
+                <FlaskConical size={14} /> Test
+              </span>
+            )}
             <IconButton aria-label="Account menu" onClick={(e) => setProfileAnchor(e.currentTarget)} className="rc-topbar__profile">
               <Avatar sx={{ width: 34, height: 34, bgcolor: 'primary.main', fontSize: 13, fontWeight: 700 }}>
                 {admin?.avatarInitials ?? 'A'}
@@ -173,7 +182,7 @@ export function AdminLayout() {
               {!isMobile && (
                 <span className="rc-topbar__who">
                   <strong>{admin?.name}</strong>
-                  <small>Administrator</small>
+                  <small>{isTestWorkspace ? 'Test workspace' : 'Administrator'}</small>
                 </span>
               )}
             </IconButton>
@@ -243,6 +252,7 @@ export function AdminLayout() {
       </Drawer>
 
       <MobileSearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <ChangePasswordDialog open={passwordOpen} onClose={() => setPasswordOpen(false)} />
 
       {/* Profile menu */}
       <Menu
@@ -255,7 +265,8 @@ export function AdminLayout() {
       >
         <div className="rc-profile-head">
           <strong>{admin?.name}</strong>
-          <small>{admin?.email}</small>
+          <small>{admin?.mobile ? `+91 ${admin.mobile}` : admin?.email}</small>
+          {isTestWorkspace && <small className="rc-profile-head__ws">Test workspace · sample data only</small>}
         </div>
         <Divider />
         {isMobile && (
@@ -272,6 +283,15 @@ export function AdminLayout() {
         >
           <ListItemIcon><SettingsIcon size={18} /></ListItemIcon>
           <ListItemText>Settings</ListItemText>
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setProfileAnchor(null);
+            setPasswordOpen(true);
+          }}
+        >
+          <ListItemIcon><KeyRound size={18} /></ListItemIcon>
+          <ListItemText>Change password</ListItemText>
         </MenuItem>
         <MenuItem onClick={() => void handleLogout()} sx={{ color: 'error.main' }}>
           <ListItemIcon sx={{ color: 'inherit' }}><LogOut size={18} /></ListItemIcon>

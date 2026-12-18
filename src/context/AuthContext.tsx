@@ -1,13 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { authService } from '@/services/authService';
 import { UNAUTHORIZED_EVENT } from '@/services/http';
-import type { Admin } from '@/types';
+import type { Admin, ChangePasswordInput } from '@/types';
 
 interface AuthContextValue {
   admin: Admin | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  changePassword: (input: ChangePasswordInput) => Promise<void>;
+  /** True when signed in to a sandbox workspace (sample data, not real) */
+  isTestWorkspace: boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -31,7 +34,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAdmin(null);
   }, []);
 
-  const value = useMemo(() => ({ admin, isAuthenticated: !!admin, login, logout }), [admin, login, logout]);
+  const changePassword = useCallback(async (input: ChangePasswordInput) => {
+    setAdmin(await authService.changePassword(input));
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      admin,
+      isAuthenticated: !!admin,
+      login,
+      logout,
+      changePassword,
+      isTestWorkspace: !!admin?.workspace && admin.workspace !== 'main',
+    }),
+    [admin, login, logout, changePassword],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

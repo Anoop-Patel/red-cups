@@ -1,4 +1,6 @@
 import { Button, IconButton, Pagination, Tooltip } from '@mui/material';
+import { InfiniteFooter } from '@/components/InfiniteFooter';
+import { useInfiniteList } from '@/hooks/useInfiniteList';
 import { Download, Eye, MessageCircle, Receipt as ReceiptIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -46,7 +48,9 @@ export default function ReceiptsPage() {
 
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const safePage = Math.min(page, pages);
-  const rows = list.slice((safePage - 1) * PAGE, safePage * PAGE);
+  // Phones scroll infinitely; larger screens keep page numbers
+  const infinite = useInfiniteList(list, PAGE, `${debouncedQ}|${latestOnly}`);
+  const rows = isMobile ? infinite.visible : list.slice((safePage - 1) * PAGE, safePage * PAGE);
 
   return (
     <>
@@ -118,7 +122,8 @@ export default function ReceiptsPage() {
           })}
         </div>
       )}
-      {pages > 1 && (
+      {isMobile && !loading && <InfiniteFooter sentinelRef={infinite.sentinelRef} hasMore={infinite.hasMore} total={infinite.total} noun="receipts" />}
+      {!isMobile && pages > 1 && (
         <div className="rc-pagination">
           <Pagination count={pages} page={safePage} onChange={(_, p) => setPage(p)} color="primary" siblingCount={isMobile ? 0 : 1} />
         </div>

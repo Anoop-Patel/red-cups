@@ -4,7 +4,6 @@ import {
   Drawer,
   IconButton,
   MenuItem,
-  Pagination,
   Table,
   TableBody,
   TableCell,
@@ -27,7 +26,9 @@ import { SearchField } from '@/components/SearchField';
 import { CheckInButton } from '@/components/Attendance';
 import { EmptyState, LoadingState } from '@/components/States';
 import { StatusChip } from '@/components/StatusChip';
-import { DEFAULT_PAGE_SIZE, GENDERS, MOBILE_PAGE_SIZE, PAGE_SIZE_OPTIONS, PAYMENT_STATUSES, ROUTES } from '@/config/constants';
+import { InfiniteFooter } from '@/components/InfiniteFooter';
+import { DEFAULT_PAGE_SIZE, GENDERS, PAGE_SIZE_OPTIONS, PAYMENT_STATUSES, ROUTES } from '@/config/constants';
+import { useInfiniteList } from '@/hooks/useInfiniteList';
 import { useData } from '@/context/DataContext';
 import { useFeedback } from '@/context/FeedbackContext';
 import { usePaymentFlow } from '@/context/PaymentFlowContext';
@@ -70,7 +71,7 @@ export default function GuestsPage() {
   const sort = (params.get('sort') as SortDir) || 'newest';
   const page = Math.max(0, Number(params.get('page') ?? 0));
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
-  const size = isMobile ? MOBILE_PAGE_SIZE : pageSize;
+  const size = pageSize;
 
   const update = (patch: Record<string, string>, resetPage = true) => {
     const next = new URLSearchParams(params);
@@ -105,6 +106,8 @@ export default function GuestsPage() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / size));
   const safePage = Math.min(page, pageCount - 1);
   const rows = filtered.slice(safePage * size, safePage * size + size);
+  // Phones / small tablets (card view) scroll infinitely; the desktop table keeps pagination
+  const infinite = useInfiniteList(filtered, 16, `${debouncedQ}|${status}|${gender}|${eventId}|${attendance}|${sort}`);
   const activeFilters = [gender, eventId, attendance, sort !== 'newest' ? sort : ''].filter(Boolean).length;
 
   const handleDelete = async (g: Guest) => {
@@ -247,24 +250,11 @@ export default function GuestsPage() {
       ) : useCards ? (
         <>
           <div className="rc-card-list rc-card-list--grid">
-            {rows.map((g) => (
+            {infinite.visible.map((g) => (
               <GuestCard key={g.id} guest={g} eventName={eventById.get(g.eventId)?.name} onDelete={(x) => void handleDelete(x)} />
             ))}
           </div>
-          {pageCount > 1 && (
-            <div className="rc-pagination">
-              <Pagination
-                count={pageCount}
-                page={safePage + 1}
-                onChange={(_, p) => {
-                  update({ page: String(p - 1) }, false);
-                  listTop.current?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                color="primary"
-                siblingCount={0}
-              />
-            </div>
-          )}
+          <InfiniteFooter sentinelRef={infinite.sentinelRef} hasMore={infinite.hasMore} total={infinite.total} noun="guests" />
           <Button variant="text" startIcon={<Download size={18} />} onClick={exportCsv} fullWidth>
             Export CSV
           </Button>

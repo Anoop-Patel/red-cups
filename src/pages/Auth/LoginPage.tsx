@@ -1,11 +1,12 @@
 import { Button, CircularProgress, IconButton, InputAdornment, TextField } from '@mui/material';
-import { Eye, EyeOff, Lock, Mail, Moon, Sun } from 'lucide-react';
+import { Eye, EyeOff, Lock, Moon, Sun, UserRound } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { APP_CONFIG, DEMO_CREDENTIALS, ROUTES } from '@/config/constants';
 import { useAuth } from '@/context/AuthContext';
 import { useThemeMode } from '@/context/ThemeContext';
+import { USE_API } from '@/services/http';
 
 export default function LoginPage() {
   const { login, isAuthenticated } = useAuth();
@@ -25,7 +26,7 @@ export default function LoginPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password) {
-      setError('Enter your email and password');
+      setError('Enter your email or mobile number and password');
       return;
     }
     setSubmitting(true);
@@ -54,14 +55,14 @@ export default function LoginPage() {
 
         <form className="rc-form" onSubmit={(e) => void submit(e)} noValidate>
           <TextField
-            label="Email"
-            type="email"
+            label="Email or mobile number"
+            type="text"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="username"
             slotProps={{
-              htmlInput: { inputMode: 'email', autoCapitalize: 'none' },
-              input: { startAdornment: <InputAdornment position="start"><Mail size={18} /></InputAdornment> },
+              htmlInput: { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false },
+              input: { startAdornment: <InputAdornment position="start"><UserRound size={18} /></InputAdornment> },
             }}
           />
           <TextField
@@ -96,7 +97,8 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <div className="rc-auth__demo">
+        {/* Offline demo only – never show credentials when signed in against the real API */}
+        {!USE_API && <div className="rc-auth__demo">
           <strong>Demo login</strong>
           <span>
             {DEMO_CREDENTIALS.email} · {DEMO_CREDENTIALS.password}
@@ -110,7 +112,7 @@ export default function LoginPage() {
           >
             Fill demo credentials
           </Button>
-        </div>
+        </div>}
       </div>
     </div>
   );

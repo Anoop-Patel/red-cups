@@ -1,5 +1,6 @@
 import { Button, CircularProgress, MenuItem, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material';
-import { LogOut, Moon, RotateCcw, Sun } from 'lucide-react';
+import { FlaskConical, KeyRound, LogOut, Moon, RotateCcw, Sun } from 'lucide-react';
+import { ChangePasswordDialog } from '@/components/ChangePasswordDialog';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
@@ -16,7 +17,8 @@ import type { AppSettings, ThemeMode } from '@/types';
 
 export default function SettingsPage() {
   const { settings, setSettings, receipts, refresh } = useData();
-  const { admin, logout } = useAuth();
+  const { admin, logout, isTestWorkspace } = useAuth();
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const { mode, setMode } = useThemeMode();
   const { toast, confirm } = useFeedback();
   const navigate = useNavigate();
@@ -113,9 +115,17 @@ export default function SettingsPage() {
         <section className="rc-card rc-form-section">
           <h2>Account</h2>
           <p>
-            Signed in as <strong>{admin?.name}</strong> ({admin?.email})
+            Signed in as <strong>{admin?.name}</strong> ({admin?.mobile ? `+91 ${admin.mobile}` : admin?.email})
           </p>
+          {isTestWorkspace && (
+            <p className="rc-test-note">
+              <FlaskConical size={16} /> You're in the <strong>test workspace</strong>. Everything here is sample data, kept completely separate from the real events, guests and payments.
+            </p>
+          )}
           <div className="rc-settings__buttons">
+            <Button variant="outlined" color="inherit" startIcon={<KeyRound size={18} />} onClick={() => setPasswordOpen(true)}>
+              Change password
+            </Button>
             {!USE_API && (
               <Button variant="outlined" color="inherit" startIcon={<RotateCcw size={18} />} onClick={() => void reset()}>
                 Reset demo data
@@ -135,6 +145,7 @@ export default function SettingsPage() {
           </div>
         </section>
       </div>
+      <ChangePasswordDialog open={passwordOpen} onClose={() => setPasswordOpen(false)} />
     </>
   );
 }

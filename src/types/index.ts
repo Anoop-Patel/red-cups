@@ -17,6 +17,16 @@ export interface Admin {
   email: string;
   role: 'admin';
   avatarInitials: string;
+  /** Mobile the admin can also sign in with */
+  mobile?: string | null;
+  /** Data partition: 'main' is real data; anything else (e.g. 'test') is a sandbox */
+  workspace?: string;
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
 }
 
 export interface EventItem {

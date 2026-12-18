@@ -27,6 +27,7 @@ export const STORAGE_KEYS = {
   session: 'rc_session',
   counters: 'rc_counters',
   seeded: 'rc_seeded_v1',
+  mockPassword: 'rc_mock_password',
 } as const;
 
 export const GENDERS: Gender[] = ['Male', 'Female', 'Other'];
@@ -62,7 +63,6 @@ export const STATUS_TONE: Record<PaymentStatus, 'success' | 'warning' | 'error'>
 
 export const PAGE_SIZE_OPTIONS = [10, 20, 50];
 export const DEFAULT_PAGE_SIZE = 10;
-export const MOBILE_PAGE_SIZE = 10;
 
 export const ROUTES = {
   login: '/login',

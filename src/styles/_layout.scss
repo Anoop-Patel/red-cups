@@ -442,3 +442,39 @@
     text-align: center;
   }
 }
+
+/* Test workspace marker – always visible so sample data is never mistaken for real data */
+.rc-test-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--rc-warning);
+  background: var(--rc-warning-soft);
+  border: 1px solid color-mix(in srgb, var(--rc-warning) 25%, transparent);
+  white-space: nowrap;
+}
+.rc-profile-head__ws {
+  margin-top: 4px;
+  font-weight: 600;
+  color: var(--rc-warning) !important;
+}
+.rc-test-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--rc-warning);
+  background: var(--rc-warning-soft);
+  svg {
+    flex: none;
+    margin-top: 2px;
+  }
+}
