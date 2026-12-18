@@ -26,10 +26,10 @@ export const APP_CONFIG = {
   apiBaseUrl: resolveApiBaseUrl(),
 } as const;
 
-export const DEMO_CREDENTIALS = {
-  email: 'admin@redcups.in',
-  password: 'admin123',
-} as const;
+/** Offline mock login – local development only; stripped from production builds. */
+export const DEMO_CREDENTIALS: { email: string; password: string } = import.meta.env.DEV
+  ? { email: 'admin@redcups.in', password: 'admin123' }
+  : { email: '', password: '' };
 
 export const STORAGE_KEYS = {
   guests: 'rc_guests',

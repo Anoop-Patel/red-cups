@@ -3,10 +3,9 @@ import { Eye, EyeOff, Lock, Moon, Sun, UserRound } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
-import { APP_CONFIG, DEMO_CREDENTIALS, ROUTES } from '@/config/constants';
+import { APP_CONFIG, ROUTES } from '@/config/constants';
 import { useAuth } from '@/context/AuthContext';
 import { useThemeMode } from '@/context/ThemeContext';
-import { USE_API } from '@/services/http';
 
 export default function LoginPage() {
   const { login, isAuthenticated } = useAuth();
@@ -97,22 +96,6 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        {/* Offline demo only – never show credentials when signed in against the real API */}
-        {!USE_API && <div className="rc-auth__demo">
-          <strong>Demo login</strong>
-          <span>
-            {DEMO_CREDENTIALS.email} · {DEMO_CREDENTIALS.password}
-          </span>
-          <Button
-            size="small"
-            onClick={() => {
-              setEmail(DEMO_CREDENTIALS.email);
-              setPassword(DEMO_CREDENTIALS.password);
-            }}
-          >
-            Fill demo credentials
-          </Button>
-        </div>}
       </div>
     </div>
   );
