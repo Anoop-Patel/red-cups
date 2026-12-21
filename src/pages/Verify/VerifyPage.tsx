@@ -72,9 +72,10 @@ export default function VerifyPage() {
             <dl className="rc-verify__list">
               <div><dt>Guest</dt><dd>{state.guest.fullName}</dd></div>
               <div><dt>Guest ID</dt><dd className="rc-mono">{state.guest.guestCode}</dd></div>
-              <div><dt>Mobile</dt><dd>{state.guest.maskedMobile}</dd></div>
+              <div><dt>Mobile</dt><dd>{state.guest.maskedMobile || '—'}</dd></div>
               <div><dt>Event</dt><dd>{state.event?.name ?? '—'}</dd></div>
               {state.event && <div><dt>Event date</dt><dd>{formatDate(state.event.date)}</dd></div>}
+              {state.event?.chiefGuest && <div><dt>Chief guest</dt><dd>{state.event.chiefGuest}</dd></div>}
               <div><dt>Paid</dt><dd>{formatCurrency(state.guest.amountPaid)}</dd></div>
               <div>
                 <dt>Pending</dt>

@@ -38,11 +38,11 @@ export function GuestCard({ guest, eventName, onDelete }: GuestCardProps) {
       </div>
       <dl className="rc-guest-card__money" onClick={open}>
         <div>
-          <dt>Total</dt>
+          <dt>Price</dt>
           <dd>{formatCurrency(guest.totalFee)}</dd>
         </div>
         <div>
-          <dt>Paid</dt>
+          <dt>Received</dt>
           <dd className="rc-text-success">{formatCurrency(guest.amountPaid)}</dd>
         </div>
         <div>

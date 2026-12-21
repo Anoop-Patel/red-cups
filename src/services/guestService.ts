@@ -36,7 +36,7 @@ export const validateGuest = (
 
   const mobileError = validateMobile(input.countryCode, input.mobile);
   if (mobileError) errors.mobile = mobileError;
-  else {
+  else if (digitsOnly(input.mobile)) {
     const digits = digitsOnly(input.mobile);
     const dup = (opts.guests ?? []).find(
       (g) =>

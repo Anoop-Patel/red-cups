@@ -14,7 +14,7 @@ import type { Receipt } from '@/types';
 type Busy = { guestId: string; action: 'whatsapp' | 'pdf' | 'view' } | null;
 
 export const useReceiptActions = () => {
-  const { settings, receipts, refresh } = useData();
+  const { settings, receipts, refresh, guestById } = useData();
   const { toast } = useFeedback();
   const navigate = useNavigate();
   const [busy, setBusy] = useState<Busy>(null);
@@ -32,6 +32,11 @@ export const useReceiptActions = () => {
   /** Must be called directly from a click handler (opens a window before awaiting). */
   const shareWhatsApp = useCallback(
     async (guestId: string, receipt?: Receipt) => {
+      // Mobile number is optional: explain instead of opening an empty WhatsApp window
+      if (!guestById.get(guestId)?.mobile) {
+        toast('This guest has no mobile number. Edit the guest to add one, or download the PDF receipt instead.', 'error');
+        return;
+      }
       const target = whatsappService.prepareShareWindow();
       setBusy({ guestId, action: 'whatsapp' });
       try {
@@ -45,7 +50,7 @@ export const useReceiptActions = () => {
         setBusy(null);
       }
     },
-    [current, settings, toast],
+    [current, settings, toast, guestById],
   );
 
   const downloadPdf = useCallback(

@@ -1,5 +1,5 @@
 import { Button, IconButton, LinearProgress, ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
-import { CalendarDays, CalendarPlus, EllipsisVertical, Lock, LockOpen, MapPin, Pencil, Trash2, Users } from 'lucide-react';
+import { Award, CalendarDays, CalendarPlus, EllipsisVertical, Lock, LockOpen, MapPin, Pencil, Trash2, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EventDialog } from '@/components/EventDialog';
@@ -99,9 +99,12 @@ export default function EventsPage() {
                 </div>
                 <p className="rc-icon-line"><CalendarDays size={15} /> {formatDate(e.date)}</p>
                 <p className="rc-icon-line"><MapPin size={15} /> {e.venue}</p>
+                {e.chiefGuest && (
+                  <p className="rc-icon-line"><Award size={15} /> Chief guest: <strong>{e.chiefGuest}</strong></p>
+                )}
                 {e.description && <p className="rc-muted rc-small rc-clamp-2">{e.description}</p>}
                 <div className="rc-event-card__stats">
-                  <div><span>Fee</span><strong>{formatCurrency(e.fee)}</strong></div>
+                  <div><span>Default price</span><strong>{formatCurrency(e.fee)}</strong></div>
                   <div><span>Guests</span><strong>{r?.guests ?? 0}</strong></div>
                   <div><span>Collected</span><strong className="rc-text-success">{formatCurrency(r?.collected ?? 0)}</strong></div>
                   <div><span>Pending</span><strong className={r?.pending ? 'rc-text-danger' : ''}>{formatCurrency(r?.pending ?? 0)}</strong></div>

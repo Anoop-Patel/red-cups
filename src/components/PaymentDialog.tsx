@@ -161,7 +161,7 @@ export function PaymentDialog({ open, onClose, guestId, payment, onSaved }: Paym
               options={guestOptions}
               value={guest ?? null}
               onChange={(_, g) => set('guestId', g?.id ?? '')}
-              getOptionLabel={(g) => `${g.fullName} · ${g.mobile}`}
+              getOptionLabel={(g) => (g.mobile ? `${g.fullName} · ${g.mobile}` : g.fullName)}
               filterOptions={(opts, { inputValue }) => {
                 const q = inputValue.trim().toLowerCase();
                 const digits = q.replace(/\D/g, '');
@@ -171,7 +171,7 @@ export function PaymentDialog({ open, onClose, guestId, payment, onSaved }: Paym
                       !q ||
                       g.fullName.toLowerCase().includes(q) ||
                       g.guestCode.toLowerCase().includes(q) ||
-                      (digits.length >= 3 && g.mobile.includes(digits)),
+                      (digits.length >= 3 && !!g.mobile && g.mobile.includes(digits)),
                   )
                   .slice(0, 30);
               }}

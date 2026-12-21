@@ -11,7 +11,7 @@ export const hasValidPrecision = (n: number): boolean => Math.abs(n * 100 - Math
 
 export const validateMobile = (countryCode: string, mobile: string): string | null => {
   const digits = digitsOnly(mobile);
-  if (!digits) return 'Mobile number is required';
+  if (!digits) return null; // optional – a guest can be registered without a number
   const rule = COUNTRY_CODES.find((c) => c.code === countryCode);
   if (!rule) {
     return digits.length >= 6 && digits.length <= 14 ? null : 'Enter a valid mobile number';

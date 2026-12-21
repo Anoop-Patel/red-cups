@@ -1,11 +1,12 @@
 /* App-wide data store. Loads collections through the service layer and
  * exposes `refresh()` for pages to call after a mutation. Pages never
  * read LocalStorage directly. */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { eventService } from '@/services/eventService';
 import { guestService } from '@/services/guestService';
 import { paymentService } from '@/services/paymentService';
 import { receiptService } from '@/services/receiptService';
+import { DATA_CHANGED_EVENT } from '@/services/http';
 import { settingsService, DEFAULT_SETTINGS } from '@/services/settingsService';
 import type { AppSettings, EventItem, Guest, Payment, Receipt } from '@/types';
 
@@ -34,7 +35,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
+  // One load at a time; a call during a load queues exactly one more, so the
+  // newest change is always picked up without piling up requests.
+  const inFlight = useRef<Promise<void> | null>(null);
+  const again = useRef(false);
+
+  const load = useCallback(async () => {
     try {
       setError(null);
       const [g, e, p, r, s] = await Promise.all([
@@ -56,8 +62,38 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const refresh = useCallback((): Promise<void> => {
+    if (inFlight.current) {
+      again.current = true;
+      return inFlight.current;
+    }
+    const run = (async () => {
+      do {
+        again.current = false;
+        await load();
+      } while (again.current);
+    })().finally(() => {
+      inFlight.current = null;
+    });
+    inFlight.current = run;
+    return run;
+  }, [load]);
+
   useEffect(() => {
     void refresh();
+  }, [refresh]);
+
+  // Reload after every successful save (any page, any dialog) and when the
+  // admin comes back to the tab, so other devices' changes show up too.
+  useEffect(() => {
+    const onChange = () => void refresh();
+    const onVisible = () => document.visibilityState === 'visible' && void refresh();
+    window.addEventListener(DATA_CHANGED_EVENT, onChange);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener(DATA_CHANGED_EVENT, onChange);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [refresh]);
 
   const eventById = useMemo(() => new Map(events.map((e) => [e.id, e])), [events]);

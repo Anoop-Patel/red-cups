@@ -121,6 +121,9 @@ export default function GuestFormPage() {
   const feeOk = Number.isFinite(fee) && fee > 0;
   const paidOk = Number.isFinite(paid) && paid >= 0;
   const remaining = feeOk && paidOk ? calcPending(fee, paid) : null;
+  // Each guest has their own price; the event's price is only the starting point
+  const selectedEvent = events.find((e) => e.id === form.eventId);
+  const isCustomPrice = !!selectedEvent && feeOk && fee !== selectedEvent.fee;
   const status = feeOk && paidOk ? calcPaymentStatus(fee, paid) : null;
 
   const submit = async () => {
@@ -211,12 +214,11 @@ export default function GuestFormPage() {
               ))}
             </TextField>
             <TextField
-              label="Mobile number"
+              label="Mobile number (optional)"
               value={form.mobile}
               onChange={(e) => set('mobile', digitsOnly(e.target.value).slice(0, country?.max ?? 14))}
               error={!!errors.mobile}
-              helperText={errors.mobile ?? 'Used for the WhatsApp receipt'}
-              required
+              helperText={errors.mobile ?? 'Needed only to send the receipt on WhatsApp'}
               autoComplete="tel-national"
               slotProps={{ htmlInput: { inputMode: 'tel', type: 'tel', enterKeyHint: 'next' } }}
             />
@@ -272,11 +274,27 @@ export default function GuestFormPage() {
           <h2>Payment</h2>
           <div className="rc-form-row">
             <AmountField
-              label="Total event fee"
+              label="Price for this guest"
               value={form.totalFee}
               onChange={(v) => set('totalFee', v)}
               error={!!errors.totalFee}
-              helperText={errors.totalFee ?? 'Pre-filled from the event; edit for discounts'}
+              helperText={
+                errors.totalFee ??
+                (selectedEvent ? (
+                  isCustomPrice ? (
+                    <>
+                      Custom price · event default {formatCurrency(selectedEvent.fee)}{' '}
+                      <button type="button" className="rc-inline-link" onClick={() => set('totalFee', String(selectedEvent.fee))}>
+                        Reset
+                      </button>
+                    </>
+                  ) : (
+                    'Event default price. Change it for this guest if needed.'
+                  )
+                ) : (
+                  'Select an event first'
+                ))
+              }
               required
             />
             {editing ? (
@@ -288,11 +306,11 @@ export default function GuestFormPage() {
               />
             ) : (
               <AmountField
-                label="Initial payment"
+                label="Amount received now"
                 value={form.initialPayment}
                 onChange={(v) => set('initialPayment', v)}
                 error={!!errors.initialPayment}
-                helperText={errors.initialPayment ?? 'Leave empty if nothing was paid yet'}
+                helperText={errors.initialPayment ?? 'Leave empty if nothing was paid yet. The rest stays pending.'}
               />
             )}
           </div>
@@ -311,9 +329,17 @@ export default function GuestFormPage() {
               </ToggleButtonGroup>
             </div>
           )}
-          <div className="rc-calc" aria-live="polite">
+          <div className="rc-calc rc-calc--4" aria-live="polite">
             <div>
-              <span>Remaining amount</span>
+              <span>Price</span>
+              <strong>{feeOk ? formatCurrency(fee) : '—'}</strong>
+            </div>
+            <div>
+              <span>Received</span>
+              <strong className="rc-text-success">{paidOk ? formatCurrency(paid) : '—'}</strong>
+            </div>
+            <div>
+              <span>Pending</span>
               <strong className={remaining ? 'rc-text-danger' : ''}>{remaining === null ? '—' : formatCurrency(remaining)}</strong>
             </div>
             <div>

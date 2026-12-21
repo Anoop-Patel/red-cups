@@ -40,7 +40,7 @@ export default function ReceiptsPage() {
       return (
         r.receiptNo.toLowerCase().includes(query) ||
         r.guestName.toLowerCase().includes(query) ||
-        r.mobile.includes(query.replace(/\D/g, '') || '§') ||
+        (!!r.mobile && r.mobile.includes(query.replace(/\D/g, '') || '§')) ||
         r.eventName.toLowerCase().includes(query)
       );
     });

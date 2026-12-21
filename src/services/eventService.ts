@@ -18,7 +18,8 @@ export const validateEvent = (input: EventInput): FieldErrors<EventInput> => {
   else if (input.name.trim().length > 80) errors.name = 'Keep the name under 80 characters';
   if (isBlank(input.date)) errors.date = 'Event date is required';
   if (isBlank(input.venue)) errors.venue = 'Venue is required';
-  if (!isValidAmount(input.fee)) errors.fee = 'Enter a valid fee greater than 0';
+  if (!isValidAmount(input.fee)) errors.fee = 'Enter a valid price greater than 0';
+  if ((input.chiefGuest ?? '').trim().length > 100) errors.chiefGuest = 'Keep it under 100 characters';
   return errors;
 };
 
@@ -27,6 +28,7 @@ const normalise = (input: EventInput): EventInput => ({
   name: input.name.trim(),
   venue: input.venue.trim(),
   description: input.description.trim(),
+  chiefGuest: (input.chiefGuest ?? '').trim().replace(/\s+/g, ' '),
   fee: round2(input.fee),
 });
 

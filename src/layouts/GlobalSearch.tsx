@@ -15,7 +15,7 @@ export const matchGuest = (g: Guest, q: string): boolean => {
   return (
     g.fullName.toLowerCase().includes(query) ||
     g.guestCode.toLowerCase().includes(query) ||
-    (digits.length >= 3 && `${g.countryCode}${g.mobile}`.replace(/\D/g, '').includes(digits))
+    (digits.length >= 3 && !!g.mobile && `${g.countryCode}${g.mobile}`.replace(/\D/g, '').includes(digits))
   );
 };
 

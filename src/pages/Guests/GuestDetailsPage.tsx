@@ -141,9 +141,15 @@ export default function GuestDetailsPage() {
               <span className={`rc-avatar rc-avatar--lg rc-avatar--${guest.gender.toLowerCase()}`}>{initials(guest.fullName)}</span>
               <div>
                 <StatusChip status={guest.paymentStatus} />
-                <a href={`tel:${guest.countryCode}${guest.mobile}`} className="rc-profile__phone">
-                  <Phone size={15} /> {formatPhone(guest.countryCode, guest.mobile)}
-                </a>
+                {guest.mobile ? (
+                  <a href={`tel:${guest.countryCode}${guest.mobile}`} className="rc-profile__phone">
+                    <Phone size={15} /> {formatPhone(guest.countryCode, guest.mobile)}
+                  </a>
+                ) : (
+                  <span className="rc-profile__phone rc-muted">
+                    <Phone size={15} /> No mobile number
+                  </span>
+                )}
               </div>
             </div>
             <dl className="rc-dl">
@@ -171,8 +177,12 @@ export default function GuestDetailsPage() {
               )}
             </div>
             <div className="rc-summary-3">
-              <div><span>Total fee</span><strong>{formatCurrency(guest.totalFee)}</strong></div>
-              <div><span>Paid</span><strong className="rc-text-success">{formatCurrency(guest.amountPaid)}</strong></div>
+              <div>
+                <span>Price</span>
+                <strong>{formatCurrency(guest.totalFee)}</strong>
+                {event && event.fee !== guest.totalFee && <small className="rc-muted">Custom · event {formatCurrency(event.fee)}</small>}
+              </div>
+              <div><span>Received</span><strong className="rc-text-success">{formatCurrency(guest.amountPaid)}</strong></div>
               <div><span>Pending</span><strong className={guest.pendingAmount > 0 ? 'rc-text-danger' : ''}>{formatCurrency(guest.pendingAmount)}</strong></div>
             </div>
             <div className="rc-progress">

@@ -52,12 +52,14 @@ export const formatDateTime = (iso: string | null | undefined): string => {
 
 /** +91 98765 43210 */
 export const formatPhone = (countryCode: string, mobile: string): string => {
+  if (!mobile) return 'No mobile number';
   if (countryCode === '+91' && mobile.length === 10) return `${countryCode} ${mobile.slice(0, 5)} ${mobile.slice(5)}`;
   return `${countryCode} ${mobile}`;
 };
 
 /** +91 98XXX XX210 – used on the public verification page */
 export const maskPhone = (countryCode: string, mobile: string): string => {
+  if (!mobile) return '';
   if (mobile.length < 5) return `${countryCode} ${mobile}`;
   return `${countryCode} ${mobile.slice(0, 2)}${'X'.repeat(mobile.length - 5)}${mobile.slice(-3)}`;
 };

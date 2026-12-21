@@ -134,7 +134,7 @@ export default function GuestsPage() {
       filtered.map((g) => [
         g.guestCode,
         g.fullName,
-        `${g.countryCode} ${g.mobile}`,
+        g.mobile ? `${g.countryCode} ${g.mobile}` : '',
         g.gender,
         eventById.get(g.eventId)?.name ?? '',
         g.totalFee,
@@ -268,8 +268,7 @@ export default function GuestsPage() {
                   <TableCell>Guest</TableCell>
                   <TableCell className="rc-hide-below-wide">Gender</TableCell>
                   <TableCell className="rc-hide-compact">Event</TableCell>
-                  <TableCell align="right" className="rc-hide-below-wide">Total</TableCell>
-                  <TableCell align="right">Paid</TableCell>
+                  <TableCell align="right">Received</TableCell>
                   <TableCell align="right">Pending</TableCell>
                   <TableCell>Status</TableCell>
                   <TableCell>Attendance</TableCell>
@@ -297,8 +296,12 @@ export default function GuestsPage() {
                     </TableCell>
                     <TableCell className="rc-hide-below-wide">{g.gender}</TableCell>
                     <TableCell className="rc-cell-event rc-hide-compact">{eventById.get(g.eventId)?.name ?? '—'}</TableCell>
-                    <TableCell align="right" className="rc-hide-below-wide">{formatCurrency(g.totalFee)}</TableCell>
-                    <TableCell align="right" className="rc-text-success">{formatCurrency(g.amountPaid)}</TableCell>
+                    <TableCell align="right">
+                      <div className="rc-cell-money">
+                        <strong className="rc-text-success">{formatCurrency(g.amountPaid)}</strong>
+                        <small>of {formatCurrency(g.totalFee)}</small>
+                      </div>
+                    </TableCell>
                     <TableCell align="right" className={g.pendingAmount > 0 ? 'rc-text-danger' : ''}>
                       {formatCurrency(g.pendingAmount)}
                     </TableCell>

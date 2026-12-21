@@ -36,6 +36,8 @@ export interface EventItem {
   venue: string;
   fee: number;
   description: string;
+  /** Optional chief guest of the event (name, and title if any) */
+  chiefGuest?: string;
   registrationStatus: RegistrationStatus;
   createdAt: string; // ISO datetime
   updatedAt: string;
@@ -187,7 +189,7 @@ export interface VerificationResult {
     pendingAmount: number;
     checkedInAt: string | null;
   };
-  event: { name: string; date: string; venue: string } | null;
+  event: { name: string; date: string; venue: string; chiefGuest?: string } | null;
   receipt: { receiptNo: string; generatedAt: string } | null;
 }
 

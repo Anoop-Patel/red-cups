@@ -124,7 +124,7 @@ const localReceiptService = {
         pendingAmount: guest.pendingAmount,
         checkedInAt: guest.checkedInAt ?? null,
       },
-      event: event ? { name: event.name, date: event.date, venue: event.venue } : null,
+      event: event ? { name: event.name, date: event.date, venue: event.venue, chiefGuest: event.chiefGuest || undefined } : null,
       receipt: receipt ? { receiptNo: receipt.receiptNo, generatedAt: receipt.generatedAt } : null,
     });
   },

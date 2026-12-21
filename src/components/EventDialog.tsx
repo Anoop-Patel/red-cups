@@ -33,6 +33,7 @@ interface FormState {
   venue: string;
   fee: string;
   description: string;
+  chiefGuest: string;
   registrationStatus: RegistrationStatus;
 }
 
@@ -42,6 +43,7 @@ const blank = (): FormState => ({
   venue: '',
   fee: '',
   description: '',
+  chiefGuest: '',
   registrationStatus: 'Open',
 });
 
@@ -64,6 +66,7 @@ export function EventDialog({ open, event, onClose, onSaved }: EventDialogProps)
             venue: event.venue,
             fee: String(event.fee),
             description: event.description,
+            chiefGuest: event.chiefGuest ?? '',
             registrationStatus: event.registrationStatus,
           }
         : blank(),
@@ -135,11 +138,11 @@ export function EventDialog({ open, event, onClose, onSaved }: EventDialogProps)
               slotProps={{ inputLabel: { shrink: true } }}
             />
             <AmountField
-              label="Event fee"
+              label="Default price per guest"
               value={form.fee}
               onChange={(v) => set('fee', v)}
               error={!!errors.fee}
-              helperText={errors.fee ?? 'Default fee for new guests'}
+              helperText={errors.fee ?? 'Pre-filled for new guests; each guest can have a different price'}
               required
             />
           </div>
@@ -150,6 +153,14 @@ export function EventDialog({ open, event, onClose, onSaved }: EventDialogProps)
             error={!!errors.venue}
             helperText={errors.venue}
             required
+          />
+          <TextField
+            label="Chief guest (optional)"
+            value={form.chiefGuest}
+            onChange={(e) => set('chiefGuest', e.target.value)}
+            error={!!errors.chiefGuest}
+            helperText={errors.chiefGuest ?? 'e.g. Dr. A. Sharma, District Collector'}
+            slotProps={{ htmlInput: { maxLength: 100 } }}
           />
           <TextField
             label="Description"
@@ -173,7 +184,7 @@ export function EventDialog({ open, event, onClose, onSaved }: EventDialogProps)
               ))}
             </ToggleButtonGroup>
           </div>
-          {event && <p className="rc-muted rc-small">Changing the fee only applies to new registrations. Existing guests keep their fee.</p>}
+          {event && <p className="rc-muted rc-small">Changing the default price only applies to new registrations. Existing guests keep their own price.</p>}
           {formError && <p className="rc-form-error" role="alert">{formError}</p>}
         </form>
       </DialogContent>

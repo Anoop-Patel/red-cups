@@ -13,6 +13,8 @@ import { ValidationError } from '@/types';
 export const USE_API = !!APP_CONFIG.apiBaseUrl;
 
 export const UNAUTHORIZED_EVENT = 'rc:unauthorized';
+/** Fired after every successful create/update/delete so the app reloads its data. */
+export const DATA_CHANGED_EVENT = 'rc:data-changed';
 
 export class HttpError extends Error {
   status: number;
@@ -63,7 +65,11 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     throw new HttpError(0, 'NETWORK_ERROR', 'Cannot reach the server. Check your connection and try again.');
   }
 
-  if (res.ok) return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+  if (res.ok) {
+    const result = res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+    if (method !== 'GET' && !path.startsWith('/auth/')) window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
+    return result;
+  }
 
   const data = (await res.json().catch(() => ({}))) as ApiErrorBody;
   const message = data.error?.message || res.statusText || `Request failed (${res.status})`;
